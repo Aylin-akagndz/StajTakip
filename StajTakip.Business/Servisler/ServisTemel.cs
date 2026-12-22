@@ -41,6 +41,9 @@ public abstract class ServisTemel<T> where T : BaseEntity, IDogrulanabilir
         Calistir(() => Repo.Guncelle(varlik), "güncellenirken");
     }
 
+    /// <summary>Kaydedilmemiş değişiklikleri unutur (ör. kullanıcı formu iptal ettiğinde).</summary>
+    public void DegisiklikleriIptalEt() => Context.ChangeTracker.Clear();
+
     public virtual void Sil(int id)
     {
         if (Repo.GetirId(id) is null)

@@ -1,16 +1,46 @@
+using DevExpress.LookAndFeel;
+using DevExpress.XtraEditors;
+using StajTakip.DataAccess;
+using StajTakip.UI.Formlar;
+using StajTakip.UI.Yardimcilar;
+
 namespace StajTakip.UI;
 
-static class Program
+internal static class Program
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
     [STAThread]
     static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
-    }    
+        WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 9.5f);
+        UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+
+        // Yakalanmayan hatalar programı kapatmasın, kullanıcıya mesaj gösterilsin
+        Application.ThreadException += (_, e) => Mesaj.Hata(e.Exception);
+
+        try
+        {
+            VeritabaniBaslatici.Baslat();
+        }
+        catch (Exception ex)
+        {
+            XtraMessageBox.Show("Veritabanı açılamadı:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        // Çıkış yapılırsa tekrar giriş ekranına dön
+        while (true)
+        {
+            using (var giris = new GirisForm())
+            {
+                if (giris.ShowDialog() != DialogResult.OK)
+                    return;
+            }
+
+            var anaForm = new AnaForm();
+            Application.Run(anaForm);
+            if (!anaForm.CikisYapildi)
+                return;
+        }
+    }
 }

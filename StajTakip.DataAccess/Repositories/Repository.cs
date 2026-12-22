@@ -32,7 +32,10 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
 
     public virtual void Guncelle(T varlik)
     {
-        Tablo.Update(varlik);
+        // Nesne zaten bu context tarafından izleniyorsa değişiklikler otomatik algılanır;
+        // izlenmiyorsa (başka yerden geldiyse) Update ile eklenir.
+        if (Context.Entry(varlik).State == EntityState.Detached)
+            Tablo.Update(varlik);
         Context.SaveChanges();
     }
 
