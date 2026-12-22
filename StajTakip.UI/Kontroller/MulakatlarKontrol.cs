@@ -15,6 +15,8 @@ public class MulakatlarKontrol : ListeKontrolTemel<Mulakat, MulakatServisi>
         };
     }
 
+    protected override string RaporBasligi => "Mülakat Listesi";
+
     protected override void KolonlariAyarla()
     {
         KolonEkle(nameof(Mulakat.Tarih), "Tarih", "dd.MM.yyyy HH:mm");

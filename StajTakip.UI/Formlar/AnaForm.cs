@@ -63,12 +63,12 @@ public class AnaForm : RibbonForm
         sayfa.Groups.Add(takip);
         var ikonlar = new Dictionary<string, string>
         {
-            ["Ana Panel"] = "home",
+            ["Ana Panel"] = "bo_dashboard",
             ["Şirketler"] = "bo_organization",
             ["İlanlar"] = "bo_note",
             ["Başvurular"] = "bo_task",
             ["Mülakatlar"] = "bo_appointment",
-            ["Belgelerim"] = "bo_attachment",
+            ["Belgelerim"] = "bo_fileattachment",
         };
         foreach (var ad in _ekranFabrikalari.Keys)
         {

@@ -6,6 +6,8 @@ namespace StajTakip.UI.Kontroller;
 
 public class BelgelerKontrol : ListeKontrolTemel<Belge, BelgeServisi>
 {
+    protected override string RaporBasligi => "Belge Listesi";
+
     protected override void KolonlariAyarla()
     {
         KolonEkle(nameof(Belge.Ad), "Belge");

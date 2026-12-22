@@ -1,4 +1,8 @@
+using System.Diagnostics;
 using DevExpress.Utils;
+using DevExpress.XtraPrinting;
+using DevExpress.XtraPrintingLinks;
+using StajTakip.Business;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Columns;
@@ -46,10 +50,13 @@ public abstract class ListeKontrolTemel<T, TServis> : XtraUserControl, IYenilene
         Controls.Add(Grid);
         Controls.Add(ust);
 
-        ButonEkle("Yeni", "add", () => FormuAc(null));
-        ButonEkle("Düzenle", "edit", () => SeciliIle(DuzenlemeAc));
-        ButonEkle("Sil", "delete", () => SeciliIle(SilmeOnayi));
-        ButonEkle("Yenile", "refresh", Yenile);
+        ButonEkle("Yeni", "actions_add", () => FormuAc(null));
+        ButonEkle("Düzenle", "actions_edit", () => SeciliIle(DuzenlemeAc));
+        ButonEkle("Sil", "actions_trash", () => SeciliIle(SilmeOnayi));
+        ButonEkle("Yenile", "actions_refresh", Yenile);
+        ButonEkle("Yazdır / Önizle", "preview", OnizlemeGoster);
+        ButonEkle("PDF", "exporttopdf", () => DisaAktar("pdf"));
+        ButonEkle("Excel", "exporttoxlsx", () => DisaAktar("xlsx"));
     }
 
     /// <summary>Grid sütunlarını tanımlar (her ekran kendi sütunlarını seçer).</summary>
@@ -59,6 +66,9 @@ public abstract class ListeKontrolTemel<T, TServis> : XtraUserControl, IYenilene
     protected abstract DuzenleFormTemel FormOlustur(T? kayit);
 
     protected virtual List<T> VeriGetir() => Servis.HepsiniGetir();
+
+    /// <summary>PDF/yazdırma çıktısının başlığı.</summary>
+    protected abstract string RaporBasligi { get; }
 
     protected virtual string SilmeSorusu(T kayit) => "Seçili kaydı silmek istediğinize emin misiniz?";
 
@@ -112,6 +122,62 @@ public abstract class ListeKontrolTemel<T, TServis> : XtraUserControl, IYenilene
             islem(kayit);
         else
             Mesaj.Bilgi("Lütfen listeden bir kayıt seçin.");
+    }
+
+    // ---- Raporlama: listedeki (filtrelenmiş) veriler başlıklı bir belge olarak yazdırılır/dışa aktarılır ----
+    private PrintableComponentLink RaporOlustur()
+    {
+        var link = new PrintableComponentLink(new PrintingSystem()) { Component = Grid, Landscape = true };
+        link.Margins = new System.Drawing.Printing.Margins(40, 40, 70, 50);
+
+        var ustAlt = (PageHeaderFooter)link.PageHeaderFooter;
+        ustAlt.Header.Content.Clear();
+        ustAlt.Header.Content.AddRange(new[] { "Staj ve İş Başvuru Takip Sistemi", RaporBasligi, Oturum.AktifKullanici?.AdSoyad ?? "" });
+        ustAlt.Header.Font = new Font("Segoe UI", 11f, FontStyle.Bold);
+        ustAlt.Header.LineAlignment = BrickAlignment.Center;
+        ustAlt.Footer.Content.Clear();
+        ustAlt.Footer.Content.AddRange(new[] { "[Date Printed] [Time Printed]", "", "Sayfa [Page # of Pages #]" });
+
+        link.CreateDocument();
+        return link;
+    }
+
+    private void OnizlemeGoster()
+    {
+        try
+        {
+            RaporOlustur().ShowRibbonPreviewDialog(DevExpress.LookAndFeel.UserLookAndFeel.Default);
+        }
+        catch (Exception ex)
+        {
+            Mesaj.Hata(ex);
+        }
+    }
+
+    private void DisaAktar(string uzanti)
+    {
+        using var dialog = new SaveFileDialog
+        {
+            FileName = $"{RaporBasligi} {DateTime.Now:yyyy-MM-dd}.{uzanti}",
+            Filter = uzanti == "pdf" ? "PDF dosyası (*.pdf)|*.pdf" : "Excel dosyası (*.xlsx)|*.xlsx"
+        };
+        if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+            return;
+
+        try
+        {
+            if (uzanti == "pdf")
+                RaporOlustur().ExportToPdf(dialog.FileName);
+            else
+                Grid.ExportToXlsx(dialog.FileName);
+
+            if (Mesaj.Onay("Dosya kaydedildi. Şimdi açmak ister misiniz?"))
+                Process.Start(new ProcessStartInfo(dialog.FileName) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Mesaj.Hata(ex);
+        }
     }
 
     private void DuzenlemeAc(T kayit) => FormuAc(kayit);

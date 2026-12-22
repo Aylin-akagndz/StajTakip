@@ -18,4 +18,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Yapay zeka ayarları: gerçek dosya .gitignore'da, örnek dosya repoda -->
+    <None Update="appsettings.local.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.ornek.json" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+
 </Project>

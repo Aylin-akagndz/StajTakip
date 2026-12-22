@@ -2,6 +2,7 @@ using DevExpress.XtraGrid.Views.Grid;
 using StajTakip.Business.Servisler;
 using StajTakip.Entities;
 using StajTakip.UI.Formlar;
+using StajTakip.UI.Yardimcilar;
 
 namespace StajTakip.UI.Kontroller;
 
@@ -9,6 +10,8 @@ public class IlanlarKontrol : ListeKontrolTemel<Ilan, IlanServisi>
 {
     public IlanlarKontrol()
     {
+        ButonEkle("YZ ile Özetle", "ai", () => SeciliIle(async ilan => await OzetleAsync(ilan)));
+
         // Süresi dolmuş ilanlar gri görünsün
         View.RowStyle += (_, e) =>
         {
@@ -16,6 +19,8 @@ public class IlanlarKontrol : ListeKontrolTemel<Ilan, IlanServisi>
                 e.Appearance.ForeColor = Color.Gray;
         };
     }
+
+    protected override string RaporBasligi => "İlan Listesi";
 
     protected override void KolonlariAyarla()
     {
@@ -28,6 +33,18 @@ public class IlanlarKontrol : ListeKontrolTemel<Ilan, IlanServisi>
     }
 
     protected override DuzenleFormTemel FormOlustur(Ilan? kayit) => new IlanDuzenleForm(Servis, kayit);
+
+    private async Task OzetleAsync(Ilan ilan)
+    {
+        var form = FindForm()!;
+        var ozet = await YapayZekaCalistirici.CalistirAsync(form, $"'{ilan.Baslik}' ilanı özetleniyor",
+            yz => yz.IlanOzetleAsync(ilan));
+        if (ozet is null)
+            return;
+
+        using var sonuc = new YapayZekaSonucForm("İlan Özeti", $"{ilan} - yapay zeka özeti", ozet);
+        sonuc.ShowDialog(form);
+    }
 
     protected override string SilmeSorusu(Ilan kayit) => $"'{kayit.Baslik}' ilanını silmek istiyor musunuz?";
 }

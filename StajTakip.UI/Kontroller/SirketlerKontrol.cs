@@ -6,6 +6,8 @@ namespace StajTakip.UI.Kontroller;
 
 public class SirketlerKontrol : ListeKontrolTemel<Sirket, SirketServisi>
 {
+    protected override string RaporBasligi => "Şirket Listesi";
+
     protected override void KolonlariAyarla()
     {
         KolonEkle(nameof(Sirket.Ad), "Şirket");
