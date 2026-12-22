@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="StajTakip.Business/StajTakip.Business.csproj" />
+  <Project Path="StajTakip.DataAccess/StajTakip.DataAccess.csproj" />
+  <Project Path="StajTakip.Entities/StajTakip.Entities.csproj" />
+  <Project Path="StajTakip.UI/StajTakip.UI.csproj" />
+</Solution>
