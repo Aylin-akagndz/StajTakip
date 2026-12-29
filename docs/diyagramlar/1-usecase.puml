@@ -1,0 +1,43 @@
+@startuml
+!include ortak.iuml
+left to right direction
+skinparam packageStyle rectangle
+actor "Öğrenci / Aday" as O
+actor "Yapay Zeka Servisi\n(Groq / Gemini / Ollama)" as YZ
+rectangle "Staj ve İş Başvuru Takip Sistemi" {
+  usecase "Kayıt ol" as UC1
+  usecase "Giriş yap" as UC2
+  usecase "Şirketleri yönet\n(ekle/listele/güncelle/sil)" as UC3
+  usecase "İlanları yönet" as UC4
+  usecase "Başvuru yap\n(staj / iş)" as UC5
+  usecase "Başvuru durumunu değiştir" as UC6
+  usecase "Durum geçmişini görüntüle" as UC7
+  usecase "Mülakat planla" as UC8
+  usecase "Belge (CV / ön yazı) yönet" as UC9
+  usecase "Ana paneli görüntüle\n(istatistik, hatırlatma)" as UC10
+  usecase "İlanı yapay zeka ile özetle" as UC11
+  usecase "CV-ilan uyumunu hesapla" as UC12
+  usecase "Ön yazı oluştur" as UC13
+  usecase "PDF / Excel rapor al" as UC14
+}
+O --> UC1
+O --> UC2
+O --> UC3
+O --> UC4
+O --> UC5
+O --> UC6
+O --> UC8
+O --> UC9
+O --> UC10
+O --> UC11
+O --> UC12
+O --> UC13
+O --> UC14
+UC7 ..> UC6 : <<extend>>
+UC8 ..> UC6 : <<include>>\n(durum "Mülakat" olur)
+UC12 ..> UC9 : <<include>>\n(CV gerekir)
+UC13 ..> UC9 : <<include>>
+UC11 --> YZ
+UC12 --> YZ
+UC13 --> YZ
+@enduml

@@ -1,0 +1,65 @@
+@startuml
+!include ortak.iuml
+skinparam classAttributeIconSize 0
+hide empty members
+title Veri Erişim ve İş Katmanı Sınıfları
+package "StajTakip.DataAccess" {
+  class AppDbContext {
+    +Kullanicilar, Sirketler, Ilanlar,
+     Basvurular, Mulakatlar, Belgeler : DbSet
+    #OnModelCreating()
+  }
+  interface "IRepository<T>" as IRepo {
+    +HepsiniGetir() : List<T>
+    +Bul(kosul) : List<T>
+    +GetirId(id) : T?
+    +Ekle(T) / Guncelle(T) / Sil(id)
+  }
+  class "Repository<T>" as Repo {
+    #Context : AppDbContext
+    #Tablo : DbSet<T>
+  }
+  class BasvuruRepository
+  class IlanRepository
+  class MulakatRepository
+  IRepo <|.. Repo
+  Repo <|-- BasvuruRepository
+  Repo <|-- IlanRepository
+  Repo <|-- MulakatRepository
+  Repo --> AppDbContext
+}
+
+package "StajTakip.Business" {
+  abstract class "ServisTemel<T>" as ST {
+    #Repo : IRepository<T>
+    #{abstract} KayitAdi : string
+    +Ekle(T) / Guncelle(T) / Sil(id) <<virtual>>
+    #DogrulaVeyaFirlat(varlik)
+  }
+  class KullaniciServisi {
+    +KayitOl()
+    +GirisYap()
+  }
+  class SirketServisi {
+    +Sil() <<override>>
+  }
+  class IlanServisi
+  class BasvuruServisi {
+    +DurumDegistir()
+    +DurumIstatistikleri() : Dictionary
+    +HatirlatmaGerekenler()
+  }
+  class MulakatServisi {
+    +Ekle() <<override>>
+  }
+  class BelgeServisi
+  ST <|-- KullaniciServisi
+  ST <|-- SirketServisi
+  ST <|-- IlanServisi
+  ST <|-- BasvuruServisi
+  ST <|-- MulakatServisi
+  ST <|-- BelgeServisi
+  ST --> IRepo
+
+}
+@enduml

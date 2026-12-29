@@ -1,0 +1,41 @@
+@startuml
+!include ortak.iuml
+title CV - İlan Uyum Analizi Sıralama (Sequence) Diyagramı
+autonumber
+actor Kullanici as K
+participant "BasvurularKontrol\n(UI)" as UI
+participant "YapayZekaCalistirici" as CAL
+participant "YapayZekaIslemleri" as YZI
+participant "BasvuruServisi" as BS
+participant "BelgeServisi" as BEL
+participant "OpenAiUyumluServis\n(Groq)" as YZ
+database "SQLite" as DB
+collections "Groq API" as API
+
+K -> UI : "CV Uyumu (YZ)" butonuna basar
+UI -> CAL : CalistirAsync(...)
+CAL -> CAL : Bekleme penceresini göster
+CAL -> YZI : UyumHesaplaAsync(basvuruId)
+YZI -> BS : GetirId(basvuruId)
+BS -> DB : SELECT Basvuru + Ilan + Sirket
+DB --> BS : başvuru
+YZI -> BEL : SonCv()
+BEL -> DB : SELECT Belge (Tur = CV)
+DB --> BEL : CV metni
+alt CV yok
+  BEL --> YZI : null
+  YZI --> CAL : DogrulamaException
+  CAL --> UI : Uyarı mesajı
+else CV var
+  YZI -> YZ : UyumAnaliziAsync(cv, ilanMetni)
+  YZ -> API : POST /chat/completions (JSON)
+  API --> YZ : {"puan": 78, ...}
+  YZ -> YZ : UyumCevabiniCoz()
+  YZ --> YZI : UyumSonucu
+  YZI -> BS : Guncelle(basvuru.UyumPuani = 78)
+  BS -> DB : UPDATE Basvuru
+  YZI --> CAL : UyumSonucu
+  CAL --> UI : sonuç
+  UI -> K : Sonuç penceresi (puan, güçlü/eksik yönler)
+end
+@enduml

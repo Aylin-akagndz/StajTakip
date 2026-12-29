@@ -1,0 +1,127 @@
+@startuml
+!include ortak.iuml
+skinparam classAttributeIconSize 0
+hide empty members
+title Varlık (Entities) Katmanı Sınıf Diyagramı
+
+interface IDogrulanabilir {
+  +Dogrula() : List<string>
+}
+abstract class BaseEntity {
+  +Id : int
+  +OlusturmaTarihi : DateTime
+}
+class Kullanici {
+  -_adSoyad : string
+  -_eposta : string
+  +AdSoyad : string
+  +Eposta : string
+  +SifreHash : string
+  +Bolum : string?
+  +Rol : KullaniciRolu
+  +Dogrula() : List<string>
+}
+class Sirket {
+  +Ad : string
+  +Sektor : string?
+  +Sehir : string?
+  +WebSitesi : string?
+  +Dogrula() : List<string>
+}
+class Ilan {
+  +SirketId : int
+  +Baslik : string
+  +Tur : IlanTuru
+  +CalismaSekli : CalismaSekli
+  +SonBasvuruTarihi : DateTime?
+  +SuresiDolduMu : bool
+  +Dogrula() : List<string>
+}
+abstract class Basvuru {
+  -_uyumPuani : int?
+  +KullaniciId : int
+  +IlanId : int
+  +BasvuruTarihi : DateTime
+  +Durum : BasvuruDurumu {private set}
+  +UyumPuani : int?
+  +SonuclandiMi : bool
+  +HatirlatmaGerekliMi : bool
+  +{abstract} BasvuruTipiAdi : string
+  +{abstract} HatirlatmaGunu : int
+  +DurumDegistir(yeni, aciklama)
+  +OzetGetir() : string <<virtual>>
+  +Dogrula() : List<string> <<virtual>>
+}
+class StajBasvurusu {
+  +StajBaslangic : DateTime?
+  +StajBitis : DateTime?
+  +ZorunluStajMi : bool
+  +StajGunSayisi : int?
+  +HatirlatmaGunu = 7
+  +OzetGetir() : string <<override>>
+  +Dogrula() : List<string> <<override>>
+}
+class IsBasvurusu {
+  +MaasBeklentisi : decimal?
+  +PozisyonSeviyesi : string?
+  +HatirlatmaGunu = 14
+  +OzetGetir() : string <<override>>
+  +Dogrula() : List<string> <<override>>
+}
+class Mulakat {
+  +BasvuruId : int
+  +Tarih : DateTime
+  +Tur : MulakatTuru
+  +Sonuc : string?
+  +YaklasiyorMu : bool
+}
+class Belge {
+  +KullaniciId : int
+  +Ad : string
+  +Tur : BelgeTuru
+  +DosyaYolu : string?
+  +Icerik : string?
+}
+class DurumGecmisi {
+  +BasvuruId : int
+  +EskiDurum : BasvuruDurumu
+  +YeniDurum : BasvuruDurumu
+  +Tarih : DateTime
+  +Aciklama : string?
+}
+enum BasvuruDurumu {
+  Taslak
+  Gonderildi
+  Inceleniyor
+  Mulakat
+  Teklif
+  Kabul
+  Red
+  GeriCekildi
+}
+
+BaseEntity <|-- Kullanici
+BaseEntity <|-- Sirket
+BaseEntity <|-- Ilan
+BaseEntity <|-- Basvuru
+BaseEntity <|-- Mulakat
+BaseEntity <|-- Belge
+BaseEntity <|-- DurumGecmisi
+Basvuru <|-- StajBasvurusu
+Basvuru <|-- IsBasvurusu
+IDogrulanabilir <|.. Kullanici
+IDogrulanabilir <|.. Sirket
+IDogrulanabilir <|.. Ilan
+IDogrulanabilir <|.. Basvuru
+IDogrulanabilir <|.. Mulakat
+IDogrulanabilir <|.. Belge
+
+Sirket "1" *-- "0..*" Ilan
+Ilan "1" -- "0..*" Basvuru
+Kullanici "1" -- "0..*" Basvuru
+Kullanici "1" -- "0..*" Belge
+Basvuru "1" *-- "0..*" Mulakat
+Basvuru "1" *-- "0..*" DurumGecmisi
+Basvuru "0..*" -- "0..*" Belge
+Basvuru ..> BasvuruDurumu
+@enduml

@@ -1,0 +1,88 @@
+@startuml
+!include ortak.iuml
+title Veritabanı ER Diyagramı (SQLite)
+hide circle
+skinparam linetype ortho
+entity Kullanici {
+  *Id : INTEGER <<PK>>
+  --
+  *AdSoyad : TEXT(100)
+  *Eposta : TEXT(150) <<UNIQUE>>
+  *SifreHash : TEXT
+  Bolum : TEXT
+  *Rol : TEXT
+  *OlusturmaTarihi : TEXT
+}
+entity Sirket {
+  *Id : INTEGER <<PK>>
+  --
+  *Ad : TEXT(150)
+  Sektor, Sehir, WebSitesi : TEXT
+  IletisimKisi, Eposta, Telefon : TEXT
+  Notlar : TEXT
+  *OlusturmaTarihi : TEXT
+}
+entity Ilan {
+  *Id : INTEGER <<PK>>
+  --
+  *SirketId : INTEGER <<FK>>
+  *Baslik : TEXT(200)
+  *Tur : TEXT
+  *CalismaSekli : TEXT
+  Aciklama, Gereksinimler : TEXT
+  Konum, IlanLinki : TEXT
+  SonBasvuruTarihi : TEXT
+  *OlusturmaTarihi : TEXT
+}
+entity Basvuru {
+  *Id : INTEGER <<PK>>
+  --
+  *KullaniciId : INTEGER <<FK>>
+  *IlanId : INTEGER <<FK>>
+  *BasvuruTipi : TEXT (Staj / Is)
+  *BasvuruTarihi : TEXT
+  *Durum : TEXT
+  Notlar : TEXT
+  UyumPuani : INTEGER
+  StajBaslangic, StajBitis : TEXT
+  ZorunluStajMi : INTEGER
+  MaasBeklentisi : REAL
+  PozisyonSeviyesi : TEXT
+}
+entity Mulakat {
+  *Id : INTEGER <<PK>>
+  --
+  *BasvuruId : INTEGER <<FK>>
+  *Tarih : TEXT
+  *Tur : TEXT
+  Mulakatci, Sonuc, Notlar : TEXT
+}
+entity Belge {
+  *Id : INTEGER <<PK>>
+  --
+  *KullaniciId : INTEGER <<FK>>
+  *Ad : TEXT(150)
+  *Tur : TEXT
+  DosyaYolu, Icerik : TEXT
+}
+entity BasvuruBelge {
+  *BasvurularId : INTEGER <<PK, FK>>
+  *BelgelerId : INTEGER <<PK, FK>>
+}
+entity DurumGecmisi {
+  *Id : INTEGER <<PK>>
+  --
+  *BasvuruId : INTEGER <<FK>>
+  *EskiDurum, YeniDurum : TEXT
+  *Tarih : TEXT
+  Aciklama : TEXT
+}
+Sirket ||--o{ Ilan
+Ilan ||--o{ Basvuru
+Kullanici ||--o{ Basvuru
+Kullanici ||--o{ Belge
+Basvuru ||--o{ Mulakat
+Basvuru ||--o{ DurumGecmisi
+Basvuru ||--o{ BasvuruBelge
+Belge ||--o{ BasvuruBelge
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+!include ortak.iuml
+skinparam classAttributeIconSize 0
+hide empty members
+title Yapay Zeka, İstisna ve Arayüz Katmanı Sınıfları
+package "StajTakip.Business (Yapay Zeka ve İstisnalar)" {
+  interface IYapayZekaServisi {
+    +IlanOzetleAsync()
+    +UyumAnaliziAsync() : UyumSonucu
+    +OnYaziOlusturAsync()
+  }
+  abstract class YapayZekaServisiTemel {
+    #{abstract} MetinUretAsync(istem, json)
+  }
+  class GeminiServisi
+  class "OpenAiUyumluServis\n(Groq)" as Groq
+  class OllamaServisi
+  class YapayZekaIslemleri
+  class YapayZekaAyarlari <<static>> {
+    +Servis : IYapayZekaServisi
+  }
+  IYapayZekaServisi <|.. YapayZekaServisiTemel
+  YapayZekaServisiTemel <|-- GeminiServisi
+  YapayZekaServisiTemel <|-- Groq
+  YapayZekaServisiTemel <|-- OllamaServisi
+  YapayZekaIslemleri --> IYapayZekaServisi
+  YapayZekaAyarlari ..> IYapayZekaServisi : oluşturur
+
+  class Exception
+  class DogrulamaException
+  class IslemException
+  class KayitBulunamadiException
+  class YapayZekaException
+  Exception <|-- DogrulamaException
+  Exception <|-- IslemException
+  Exception <|-- KayitBulunamadiException
+  IslemException <|-- YapayZekaException
+}
+
+package "StajTakip.UI" {
+  interface IYenilenebilir {
+    +Yenile()
+  }
+  abstract class "ListeKontrolTemel<T, TServis>" as LKT {
+    #Servis : TServis
+    #{abstract} KolonlariAyarla()
+    #{abstract} FormOlustur(T?)
+    #{abstract} RaporBasligi
+  }
+  abstract class DuzenleFormTemel {
+    #{abstract} Kaydet()
+  }
+  IYenilenebilir <|.. LKT
+  class "SirketlerKontrol, IlanlarKontrol,\nBasvurularKontrol, ..." as Kontroller
+  class "SirketDuzenleForm, IlanDuzenleForm,\nBasvuruDuzenleForm, ..." as Formlar
+  class PanelKontrol
+  LKT <|-- Kontroller
+  DuzenleFormTemel <|-- Formlar
+  IYenilenebilir <|.. PanelKontrol
+  class "ServisTemel<T>" as ST
+  LKT --> ST
+}
+@enduml

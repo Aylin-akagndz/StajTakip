@@ -1,0 +1,37 @@
+@startuml
+!include ortak.iuml
+title Etkileşim Genel Bakış (Interaction Overview) Diyagramı
+start
+partition "ref: Giriş" {
+  :GirisForm -> KullaniciServisi.GirisYap();
+  :SifreYardimcisi.Dogrula() -> Oturum.Baslat();
+}
+if (Giriş başarılı?) then (hayır)
+  :DogrulamaException -> uyarı;
+  stop
+endif
+:AnaForm açılır, PanelKontrol.Yenile();
+split
+  partition "ref: Kayıt işlemleri (CRUD)" {
+    :ListeKontrolTemel -> DuzenleFormTemel;
+    :ServisTemel.Ekle/Guncelle -> Repository -> AppDbContext;
+  }
+split again
+  partition "ref: Durum değiştirme" {
+    :DurumDegistirForm -> BasvuruServisi.DurumDegistir();
+    :Basvuru.DurumDegistir() -> DurumGecmisi eklenir;
+  }
+split again
+  partition "ref: Yapay zeka (bkz. Sequence)" {
+    :YapayZekaCalistirici -> YapayZekaIslemleri;
+    :IYapayZekaServisi -> Groq / Gemini / Ollama;
+  }
+split again
+  partition "ref: Raporlama" {
+    :PrintableComponentLink oluştur;
+    :PDF / Excel / Yazdır;
+  }
+end split
+:Çıkış Yap -> Oturum.Kapat() -> GirisForm;
+stop
+@enduml

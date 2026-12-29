@@ -1,0 +1,40 @@
+@startuml
+!include ortak.iuml
+title Başvuru Süreci Aktivite Diyagramı
+start
+:Giriş yap;
+if (Şirket kayıtlı mı?) then (hayır)
+  :Şirket ekle;
+endif
+:İlan ekle (açıklama, gereksinimler);
+:İsteğe bağlı: ilanı YZ ile özetle;
+:Başvuru oluştur (Staj / İş);
+:Doğrulama (Dogrula());
+if (Hata var mı?) then (evet)
+  :Uyarı mesajı göster;
+  stop
+else (hayır)
+  :Kaydet, durum = Gönderildi;
+  :Durum geçmişine kayıt ekle;
+endif
+if (CV kayıtlı mı?) then (evet)
+  :CV uyum puanını hesapla (YZ);
+  :Ön yazı oluştur ve Belgelerime kaydet;
+endif
+repeat
+  if (Şirketten dönüş var mı?) then (hayır)
+    if (Hatırlatma süresi doldu mu?\n(staj 7 / iş 14 gün)) then (evet)
+      :Ana panelde hatırlatma göster;
+    endif
+  else (evet)
+    if (Mülakat daveti?) then (evet)
+      :Mülakat ekle;
+      :Durum otomatik "Mülakat" olur;
+    else (hayır)
+      :Durumu güncelle\n(İnceleniyor / Teklif / Red);
+    endif
+  endif
+repeat while (Başvuru sonuçlandı mı?\n(Kabul / Red / Geri çekildi)) is (hayır) not (evet)
+:Durum kilitlenir, rapor (PDF) alınabilir;
+stop
+@enduml
