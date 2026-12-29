@@ -16,6 +16,10 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Kurulum boyutunu küçültmek için sadece Türkçe/İngilizce dil dosyaları -->
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+    <AssemblyTitle>Staj ve İş Başvuru Takip Sistemi</AssemblyTitle>
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

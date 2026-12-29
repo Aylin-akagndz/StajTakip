@@ -427,3 +427,6 @@ FodyWeavers.xsd
 
 appsettings.local.json
 *.db
+
+publish/
+kurulum/cikti/

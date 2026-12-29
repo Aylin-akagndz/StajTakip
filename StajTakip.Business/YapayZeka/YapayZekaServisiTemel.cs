@@ -16,19 +16,28 @@ public abstract class YapayZekaServisiTemel : IYapayZekaServisi
     /// <summary>Modele istemi gönderir, metin cevabı döndürür.</summary>
     protected abstract Task<string> MetinUretAsync(string istem, bool jsonIste);
 
+    /// <summary>Model yine de Markdown kullanırsa ekranda düzgün görünsün diye temizler.</summary>
+    protected static string MarkdownTemizle(string metin) =>
+        System.Text.RegularExpressions.Regex.Replace(
+            System.Text.RegularExpressions.Regex.Replace(metin, @"\*\*|__|^#+\s*", "", System.Text.RegularExpressions.RegexOptions.Multiline),
+            @"^\s*[-*]\s+", "• ", System.Text.RegularExpressions.RegexOptions.Multiline).Trim();
+
     public Task<string> IlanOzetleAsync(string ilanMetni)
     {
         BosKontrol(ilanMetni, "İlan metni");
         var istem = $"""
             Aşağıdaki staj/iş ilanını bir üniversite öğrencisi için Türkçe olarak özetle.
             En fazla 5 kısa madde yaz: pozisyon, aranan beceriler, çalışma şekli/süre, öne çıkan avantajlar ve dikkat edilmesi gerekenler.
-            Sadece maddeleri yaz, giriş veya kapanış cümlesi ekleme.
+            Sadece ilanda yazan bilgileri kullan, ilanda olmayan beceri veya teknoloji ekleme.
+            Sadece maddeleri yaz, giriş veya kapanış cümlesi ekleme. Markdown (**, #) kullanma; her maddeyi "• " ile başlat.
 
             İLAN:
             {ilanMetni}
             """;
-        return MetinUretAsync(istem, jsonIste: false);
+        return TemizMetinAsync(istem);
     }
+
+    private async Task<string> TemizMetinAsync(string istem) => MarkdownTemizle(await MetinUretAsync(istem, jsonIste: false));
 
     public async Task<UyumSonucu> UyumAnaliziAsync(string cvMetni, string ilanMetni)
     {
@@ -56,6 +65,7 @@ public abstract class YapayZekaServisiTemel : IYapayZekaServisi
         var istem = $"""
             Aşağıdaki CV ve ilana göre {adSoyad} adına Türkçe, samimi ama profesyonel bir ön yazı (cover letter) yaz.
             En fazla 3 paragraf olsun. CV'de olmayan deneyim veya beceri uydurma.
+            Düz metin yaz, Markdown (**, #) kullanma.
             "Sayın İşe Alım Ekibi," ile başla ve "Saygılarımla,\n{adSoyad}" ile bitir.
 
             CV:
@@ -64,7 +74,7 @@ public abstract class YapayZekaServisiTemel : IYapayZekaServisi
             İLAN:
             {ilanMetni}
             """;
-        return MetinUretAsync(istem, jsonIste: false);
+        return TemizMetinAsync(istem);
     }
 
     /// <summary>Servisin döndürdüğü hata JSON'undan okunabilir mesajı çıkarır.</summary>

@@ -13,7 +13,21 @@ public static class YapayZekaAyarlari
 
     private static IYapayZekaServisi? _servis;
 
-    public static string DosyaYolu => Path.Combine(AppContext.BaseDirectory, DosyaAdi);
+    /// <summary>
+    /// Önce programın klasörüne, sonra %LocalAppData%\StajTakip klasörüne bakar.
+    /// (Kurulumla dağıtılan sürümde anahtar setup'a girmesin diye ikinci konum kullanılır.)
+    /// </summary>
+    public static string DosyaYolu
+    {
+        get
+        {
+            var programKlasoru = Path.Combine(AppContext.BaseDirectory, DosyaAdi);
+            if (File.Exists(programKlasoru))
+                return programKlasoru;
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StajTakip", DosyaAdi);
+        }
+    }
 
     /// <summary>Ayar dosyasına göre doğru sağlayıcıyı oluşturur (Factory).</summary>
     public static IYapayZekaServisi Servis => _servis ??= Olustur();
@@ -34,7 +48,7 @@ public static class YapayZekaAyarlari
             return saglayici.ToLowerInvariant() switch
             {
                 "groq" => new OpenAiUyumluServis("Groq", "https://api.groq.com/openai/v1",
-                    AnahtarOku(yz, "GroqApiKey"), Oku(yz, "GroqModel", "llama-3.3-70b-versatile")),
+                    AnahtarOku(yz, "GroqApiKey"), Oku(yz, "GroqModel", "openai/gpt-oss-120b")),
                 "ollama" => new OllamaServisi(Oku(yz, "OllamaAdres", "http://localhost:11434"), Oku(yz, "OllamaModel", "gemma3:4b")),
                 _ => new GeminiServisi(AnahtarOku(yz, "GeminiApiKey"), Oku(yz, "GeminiModel", "gemini-flash-latest"))
             };
